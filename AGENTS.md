@@ -20,6 +20,12 @@ When adding, removing, renaming, or changing a required CI job in
 `.github/workflows/ci.yml`, update the `ci-gate` job's `needs` dependencies and
 result checks in the same change. `CI gate` must cover every required CI job.
 
+By explicit user decision on 2026-12-25, the macOS test job (`test-macos`) is not
+required for merging and stays out of `CI gate`, because GitHub often has no free
+macOS arm64 runner. Do not add it back. Still read its result: rerun it when no
+runner was available, and treat a real test failure as a defect of the change.
+`release.yml` requires it to have succeeded on the tagged commit.
+
 ## Completion gate
 
 Before considering a change complete, run the repository's local validation

@@ -29,13 +29,10 @@ jobs:
           - os: ubuntu-latest
             python: "3.14"
             coverage: true
-          - os: macos-latest
-            python: "3.13"
-            coverage: false
           - os: windows-latest
             python: "3.13"
             coverage: false
-    steps:
+    steps: &test-steps
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v6
         with:
@@ -53,6 +50,20 @@ jobs:
         run: >-
           uv run pytest -m "not generated_assets and not package_artifact and not solver_verification"
           --no-cov -n auto
+
+  # GitHub often has no free macOS arm64 runner and then fails the job after about
+  # 15 minutes. This job is therefore not required for merging, and `CI gate` leaves
+  # it out, but release.yml requires it on the tagged commit.
+  test-macos:
+    name: Test (${{ matrix.os }}, Python ${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        include:
+          - os: macos-latest
+            python: "3.13"
+            coverage: false
+    steps: *test-steps
 
   lint:
     name: Ruff lint
