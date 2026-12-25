@@ -42,7 +42,9 @@ The documentation job and two parallel package jobs (wheel and sdist) run
 independently alongside the test matrix; none waits for the tests or consumes
 their outputs or artifacts. `CI gate` waits for the test matrix, lint, format,
 typecheck, generated assets, solver verification, documentation, and both package
-jobs, and requires each to succeed.
+jobs, and requires each to succeed. The macOS test job (`test-macos`) is not
+required for merging and is not part of `CI gate`, because GitHub often has no
+free macOS arm64 runner. Rerun it when no runner was available.
 
 ## Environment
 
@@ -274,7 +276,9 @@ For an approved release:
 
 1. Update `CHANGELOG.md` and the version in `pyproject.toml`.
 2. Run `scripts/check.sh` and commit the release changes.
-3. Create and push a matching `vX.Y.Z` tag.
+3. Wait until `Test (macos-latest, Python 3.13)` succeeds in the CI run for that
+   commit on `main`; the release workflow refuses the tag otherwise.
+4. Create and push a matching `vX.Y.Z` tag.
 
 ```console
 git tag vX.Y.Z
